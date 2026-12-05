@@ -1,0 +1,1269 @@
+% =====================================================================
+%  Cours : Git & GitHub -- de la gestion de versions au travail collaboratif
+%  Support de presentation Beamer (theme Metropolis)
+%
+%  COMPILATION : pdflatex cours-git.tex   (2 fois, pour le sommaire)
+%                ou xelatex cours-git.tex (rendu Fira Sans si la police
+%                                          est installee)
+%  Les captures d'ecran doivent se trouver dans le sous-dossier img/
+%
+%  NOTE : dans les commandes, l'identite a ete remplacee par "etudiant" et
+%  "prenom.nom@exemple.com". Les captures d'ecran, elles, montrent le compte
+%  reellement utilise pendant la demonstration.
+% =====================================================================
+
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ---------- Langue et encodage -------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+
+% ---------- Theme ---------------------------------------------------
+\usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
+\setbeamertemplate{caption}[numbered]
+\setbeamerfont{frametitle}{size=\large}
+\setbeamerfont{section title}{size=\LARGE}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamertemplate{itemize items}[circle]
+
+% ---------- Paquets --------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+\tcbuselibrary{skins}
+
+% ---------- Couleurs -------------------------------------------------
+\definecolor{gitorange}{HTML}{F05133}
+\definecolor{gitdark}{HTML}{23272E}
+\definecolor{gitblue}{HTML}{1F6FEB}
+\definecolor{gitgreen}{HTML}{2DA44E}
+\definecolor{gitgrey}{HTML}{6E7781}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{termbg}{HTML}{1E1E1E}
+\definecolor{alertred}{HTML}{C0392B}
+
+\setbeamercolor{alerted text}{fg=gitorange}
+\setbeamercolor{progress bar}{fg=gitorange}
+\setbeamercolor{title separator}{fg=gitorange}
+\setbeamercolor{progress bar in head/foot}{fg=gitorange}
+\setbeamercolor{progress bar in section page}{fg=gitorange}
+
+% ---------- Style des listings (commandes shell) ---------------------
+\lstdefinestyle{shell}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{gitorange}\bfseries,
+  commentstyle=\color{gitgrey}\itshape,
+  stringstyle=\color{gitgreen},
+  morekeywords={git,cd,ls,mkdir,echo,code,clear},
+  comment=[l]{\#},
+  showstringspaces=false,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=leftline,
+  framesep=6pt,
+  rulecolor=\color{gitorange},
+  framerule=2pt,
+  xleftmargin=10pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1
+           {ç}{{\c c}}1 {ù}{{\`u}}1 {û}{{\^u}}1 {ô}{{\^o}}1
+           {î}{{\^i}}1 {É}{{\'E}}1 {'}{{'}}1 {"}{{\textquotedbl}}1
+}
+\lstset{style=shell}
+
+% Commande courte pour une commande en ligne
+\newcommand{\cmd}[1]{\colorbox{codebg}{\ttfamily\small #1}}
+
+% ---------- Boites : Remarque / Astuce / Piege -----------------------
+\newtcolorbox{remarque}[1][Remarque]{
+  enhanced, colback=gitblue!5, colframe=gitblue, boxrule=0.6pt,
+  arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
+  before skip=9pt, after skip=5pt, fontupper=\small,
+  title={#1}, fonttitle=\bfseries\scriptsize, coltitle=white,
+  colbacktitle=gitblue, titlerule=0pt, toptitle=2pt, bottomtitle=2pt,
+  left skip=0pt, right skip=0pt}
+
+\newtcolorbox{astuce}[1][Astuce]{
+  enhanced, colback=gitgreen!5, colframe=gitgreen, boxrule=0.6pt,
+  arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
+  before skip=9pt, after skip=5pt, fontupper=\small,
+  title={#1}, fonttitle=\bfseries\scriptsize, coltitle=white,
+  colbacktitle=gitgreen, titlerule=0pt, toptitle=2pt, bottomtitle=2pt,
+  left skip=0pt, right skip=0pt}
+
+\newtcolorbox{piege}[1][Attention]{
+  enhanced, colback=alertred!5, colframe=alertred, boxrule=0.6pt,
+  arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
+  before skip=9pt, after skip=5pt, fontupper=\small,
+  title={#1}, fonttitle=\bfseries\scriptsize, coltitle=white,
+  colbacktitle=alertred, titlerule=0pt, toptitle=2pt, bottomtitle=2pt,
+  left skip=0pt, right skip=0pt}
+
+\newtcolorbox{definitionbox}[1][Définition]{
+  enhanced, colback=gitdark!5, colframe=gitdark, boxrule=0.6pt,
+  arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
+  before skip=9pt, after skip=5pt, fontupper=\small,
+  title={#1}, fonttitle=\bfseries\scriptsize, coltitle=white,
+  colbacktitle=gitdark, titlerule=0pt, toptitle=2pt, bottomtitle=2pt,
+  left skip=0pt, right skip=0pt}
+
+% ---------- Raccourci : une capture d'ecran commentee ----------------
+% #1 = (optionnel) hauteur max en fraction de la hauteur du cadre
+% #2 = fichier image, #3 = legende sous l'image
+\newcommand{\capture}[3][0.60]{%
+  \begin{center}
+    \includegraphics[width=0.93\linewidth,height=#1\textheight,keepaspectratio]{#2}
+  \end{center}
+  \vspace{-6pt}
+  {\footnotesize\color{gitgrey} #3\par}
+}
+
+% ---------- Page de garde --------------------------------------------
+\title{Git \& GitHub}
+\subtitle{De la gestion de versions au travail collaboratif}
+\author{Med Malek}
+\institute{Exemple fil rouge : le projet \texttt{FirstApp}}
+\date{Année universitaire 2025--2026}
+
+% =====================================================================
+\begin{document}
+
+\maketitle
+
+% ---------------------------------------------------------------------
+\begin{frame}{Objectifs du cours}
+  À la fin de cette séance, vous serez capables de :
+  \begin{enumerate}
+    \item expliquer \alert{à quoi sert} un gestionnaire de versions et distinguer \textbf{Git} de \textbf{GitHub} ;
+    \item \alert{configurer} Git sur votre machine et créer un dépôt sur GitHub ;
+    \item maîtriser le cycle \cmd{add} $\rightarrow$ \cmd{commit} $\rightarrow$ \cmd{push} et
+      \alert{consulter l'historique} avec \cmd{git log} et \cmd{git diff} ;
+    \item créer une \alert{branche}, y travailler, puis la \alert{fusionner} dans \texttt{main} ;
+    \item reconnaître et résoudre les erreurs les plus fréquentes.
+  \end{enumerate}
+
+  \begin{remarque}[Méthode]
+    Chaque notion est expliquée, puis \textbf{immédiatement illustrée} par une capture
+    de la manipulation réalisée en cours sur le dépôt \texttt{FirstApp}.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Plan}
+  \setbeamertemplate{section in toc}[sections numbered]
+  \vspace{-2pt}
+  {\small
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \tableofcontents[hideallsubsections,sections={1-5}]
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \tableofcontents[hideallsubsections,sections={6-10}]
+    \end{column}
+  \end{columns}}
+\end{frame}
+
+% =====================================================================
+\section{Pourquoi Git ? Les notions de base}
+% =====================================================================
+
+\begin{frame}{Le problème : travailler sans gestion de versions}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Ce que tout le monde a déjà fait :}
+      \begin{itemize}
+        \item \texttt{projet.zip}
+        \item \texttt{projet\_v2.zip}
+        \item \texttt{projet\_final.zip}
+        \item \texttt{projet\_final\_VRAI.zip}
+        \item \texttt{projet\_final\_VRAI\_corrigé.zip}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Les questions sans réponse :}
+      \begin{itemize}
+        \item \alert{Qui} a modifié ce fichier ?
+        \item \alert{Quand} et \alert{pourquoi} ?
+        \item Comment revenir à la version \alert{d'avant-hier} ?
+        \item Comment fusionner le travail de \alert{trois} personnes ?
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \vspace{6pt}
+  \begin{definitionbox}[Gestion de versions (\emph{version control})]
+    Système qui enregistre l'évolution d'un ensemble de fichiers au cours du temps,
+    afin de pouvoir consulter, comparer et restaurer n'importe quel état antérieur.
+  \end{definitionbox}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Qu'est-ce que Git ?}
+  \begin{definitionbox}[Git]
+    Git est un \textbf{gestionnaire de versions décentralisé} (\emph{DVCS}), créé en 2005 par
+    Linus Torvalds pour le noyau Linux. Il est \textbf{libre}, \textbf{gratuit} et
+    fonctionne \textbf{en local}, sans connexion Internet.
+  \end{definitionbox}
+
+  \vspace{4pt}
+  \textbf{Trois idées à retenir :}
+  \begin{description}
+    \item[Décentralisé] chaque développeur possède une \alert{copie complète} de l'historique,
+      pas seulement la dernière version.
+    \item[Instantanés] Git ne stocke pas des différences, mais des \alert{photographies}
+      (\emph{snapshots}) successives du projet.
+    \item[Intégrité] chaque état est identifié par une empreinte \alert{SHA-1} de 40 caractères
+      (ex. \texttt{26fcf7538f946ed3971a570210185021532303d6}) : rien ne peut être modifié
+      sans que Git s'en aperçoive.
+  \end{description}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Git $\neq$ GitHub : une confusion très fréquente}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}p{0.14\textwidth}p{0.38\textwidth}p{0.40\textwidth}@{}}
+    \toprule
+     & \textbf{Git} & \textbf{GitHub} \\
+    \midrule
+    Nature & Un \alert{logiciel} installé sur votre machine & Un \alert{site web} (plateforme d'hébergement) \\
+    Rôle & Enregistrer l'historique du projet & Héberger le dépôt et le partager \\
+    Usage & En ligne de commande / hors ligne & Dans le navigateur, en ligne \\
+    Alternatives & Mercurial, SVN & GitLab, Bitbucket, Gitea \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{4pt}
+  \begin{remarque}[Analogie]
+    Git est au code ce que l'appareil photo est aux photos ; GitHub est l'album en ligne
+    que l'on partage avec les autres. \textbf{On peut utiliser Git sans GitHub}, mais pas
+    l'inverse.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Le vocabulaire indispensable}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.25}
+  \small
+  \begin{tabular}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
+    \toprule
+    \textbf{Terme} & \textbf{Signification} \\
+    \midrule
+    \texttt{repository} & Le \alert{dépôt} : le dossier du projet + tout son historique (\texttt{.git}) \\
+    \texttt{commit} & Un \alert{point de sauvegarde} daté, signé et accompagné d'un message \\
+    \texttt{branch} & Une \alert{ligne de développement} parallèle (\texttt{main}, \texttt{FirstBranch}\dots) \\
+    \texttt{remote} & Le dépôt \alert{distant} ; par convention il s'appelle \texttt{origin} \\
+    \texttt{clone} & \alert{Copier} un dépôt distant sur sa machine \\
+    \texttt{push} / \texttt{pull} & \alert{Envoyer} / \alert{récupérer} les commits vers ou depuis le distant \\
+    \texttt{merge} & \alert{Fusionner} une branche dans une autre \\
+    \texttt{HEAD} & Un pointeur vers \alert{le commit courant} (où vous vous trouvez) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Les trois zones de Git (schéma central du cours)}
+  \begin{center}
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+      node distance=8mm,
+      zone/.style={draw=gitdark,fill=codebg,rounded corners=3pt,minimum width=25mm,
+                   minimum height=15mm,align=center,font=\footnotesize\bfseries},
+      remote/.style={draw=gitorange,fill=gitorange!10,rounded corners=3pt,minimum width=25mm,
+                   minimum height=15mm,align=center,font=\footnotesize\bfseries},
+      fl/.style={-{Latex[length=2.4mm]},thick,gitorange,font=\scriptsize}]
+
+    \node[zone] (wd) {Répertoire\\de travail\\[-1pt]{\scriptsize\mdseries(vos fichiers)}};
+    \node[zone,right=16mm of wd] (idx) {Index\\(\emph{staging})\\[-1pt]{\scriptsize\mdseries(ce qui sera commité)}};
+    \node[zone,right=16mm of idx] (loc) {Dépôt local\\\texttt{.git}\\[-1pt]{\scriptsize\mdseries(l'historique)}};
+    \node[remote,right=16mm of loc] (rem) {Dépôt distant\\GitHub\\[-1pt]{\scriptsize\mdseries(\texttt{origin})}};
+
+    \draw[fl] (wd) -- node[above]{\texttt{git add}} (idx);
+    \draw[fl] (idx) -- node[above]{\texttt{git commit}} (loc);
+    \draw[fl] (loc) -- node[above]{\texttt{git push}} (rem);
+
+    \draw[fl,gitblue] ([yshift=-9mm]rem.south) -- node[below]{\texttt{git pull} / \texttt{git clone}} ([yshift=-9mm]wd.south);
+    \draw[fl,gitblue,-] (rem.south) -- ([yshift=-9mm]rem.south);
+    \draw[fl,gitblue,-] ([yshift=-9mm]wd.south) -- (wd.south);
+  \end{tikzpicture}}
+  \end{center}
+
+  \begin{remarque}
+    Un fichier modifié n'est \textbf{pas} sauvegardé tant qu'il n'a pas traversé les trois flèches.
+    C'est l'erreur numéro~1 des débutants : modifier, puis faire \cmd{git push} sans avoir commité.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Le cycle de vie d'un fichier}
+  \begin{center}
+  \resizebox{0.97\linewidth}{!}{%
+  \begin{tikzpicture}[
+      st/.style={draw,rounded corners=3pt,minimum width=24mm,minimum height=9mm,
+                 align=center,font=\scriptsize\bfseries},
+      fl/.style={-{Latex[length=2.2mm]},thick,font=\scriptsize}]
+
+    \node[st,fill=gitgrey!15,draw=gitgrey] (un) {Non suivi\\\emph{untracked}};
+    \node[st,fill=alertred!12,draw=alertred,right=20mm of un] (mo) {Modifié\\\emph{modified}};
+    \node[st,fill=gitblue!12,draw=gitblue,right=20mm of mo] (sta) {Indexé\\\emph{staged}};
+    \node[st,fill=gitgreen!12,draw=gitgreen,right=20mm of sta] (co) {Validé\\\emph{committed}};
+
+    \draw[fl,gitorange] (un) -- node[above]{\texttt{git add}} (mo);
+    \draw[fl,gitorange] (mo) -- node[above]{\texttt{git add}} (sta);
+    \draw[fl,gitorange] (sta) -- node[above]{\texttt{git commit}} (co);
+    \draw[fl,gitgrey] (co.south) to[out=-60,in=-120,looseness=0.5]
+         node[below,pos=0.5,font=\scriptsize]{le fichier est modifié à nouveau} (mo.south);
+  \end{tikzpicture}}
+  \end{center}
+
+  \vspace{2pt}
+  \begin{astuce}[La commande à taper tout le temps]
+    \cmd{git status} affiche en permanence dans quel état se trouve chaque fichier et
+    vous \textbf{suggère la commande suivante}. En cas de doute : \cmd{git status}.
+  \end{astuce}
+\end{frame}
+
+% =====================================================================
+\section{Installation et configuration de Git}
+% =====================================================================
+
+\begin{frame}[fragile]{Installer Git}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \textbf{Windows} \\[2pt]
+      Télécharger \texttt{git-scm.com} $\rightarrow$ installe
+      \alert{Git Bash}, un terminal de type Linux.\\[6pt]
+      \textbf{macOS} \\[2pt]
+      \cmd{brew install git} (ou Xcode Command Line Tools)\\[6pt]
+      \textbf{Linux (Debian/Ubuntu)} \\[2pt]
+      \cmd{sudo apt install git}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \textbf{Vérifier l'installation :}
+\begin{lstlisting}
+git --version
+# git version 2.45.2
+\end{lstlisting}
+      \begin{remarque}[Quel terminal ?]
+        Sous Windows, les commandes fonctionnent aussi bien dans \textbf{Git Bash}
+        (prompt \texttt{\$}) que dans l'\textbf{invite de commandes} \texttt{cmd}.
+        Les captures de ce cours utilisent les deux.
+      \end{remarque}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{Configurer son identité : pourquoi et comment}
+  Git inscrit \alert{un nom et une adresse e-mail dans chaque commit}. Sans cette
+  configuration, le premier \cmd{git commit} échoue.
+
+\begin{lstlisting}
+git config --global user.name  "etudiant"
+git config --global user.email "prenom.nom@exemple.com"
+\end{lstlisting}
+
+  Puis on vérifie que tout est correct :
+
+\begin{lstlisting}
+git config --global --list
+\end{lstlisting}
+
+  \begin{remarque}[À faire une seule fois par machine]
+    L'option \texttt{-{}-global} enregistre ces informations dans le fichier
+    \texttt{\textasciitilde/.gitconfig} de votre compte utilisateur : la configuration
+    vaut alors pour \textbf{tous} vos projets.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{En pratique : la configuration dans le terminal}
+  \capture[0.40]{img/capture05.png}{%
+    Les trois commandes s'enchaînent sans rien afficher : sous Git, \textbf{pas de message
+    signifie pas d'erreur}. Seul \texttt{-{}-list} produit une sortie et confirme que
+    \texttt{user.name} et \texttt{user.email} sont bien enregistrés.}
+
+  \vspace{2pt}
+  \begin{astuce}
+    Ces valeurs se retrouveront telles quelles dans la ligne \texttt{Author:} de
+    \cmd{git log} (section~5). C'est ainsi que l'on sait \alert{qui} a écrit quoi.
+  \end{astuce}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{Les trois niveaux de configuration}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.15}
+  \scriptsize
+  \begin{tabular}{@{}p{0.16\textwidth}p{0.30\textwidth}p{0.44\textwidth}@{}}
+    \toprule
+    \textbf{Option} & \textbf{Fichier concerné} & \textbf{Portée} \\
+    \midrule
+    \texttt{-{}-system} & \texttt{/etc/gitconfig} & Tous les utilisateurs de la machine \\
+    \texttt{-{}-global} & \texttt{\textasciitilde/.gitconfig} & Tous les projets de \emph{votre} compte \\
+    \texttt{-{}-local} & \texttt{.git/config} & \alert{Ce projet uniquement} (valeur prioritaire) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{4pt}
+  Quelques réglages utiles à ajouter dès le départ :
+
+\begin{lstlisting}
+git config --global init.defaultBranch main   # nommer main la branche initiale
+git config --global core.autocrlf true        # Windows : fins de ligne
+git config --global alias.lg "log --oneline --graph --all --decorate"
+\end{lstlisting}
+
+  \begin{astuce}
+    Le dernier réglage crée un \alert{alias} : \cmd{git lg} affichera un historique
+    graphique compact.
+  \end{astuce}
+\end{frame}
+
+% =====================================================================
+\section{Créer un dépôt sur GitHub}
+% =====================================================================
+
+\begin{frame}{Étape 1 --- Créer un nouveau dépôt}
+  \capture[0.72]{img/capture01.png}{%
+    Formulaire \texttt{github.com/new}. Les champs à comprendre : \textbf{Owner} (le
+    propriétaire), \textbf{Repository name} (ici \texttt{FirstApp}), la
+    \textbf{visibilité} et les trois fichiers optionnels.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Les choix du formulaire, expliqués}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.15}
+  \scriptsize
+  \begin{tabular}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
+    \toprule
+    \textbf{Champ} & \textbf{Rôle} \\
+    \midrule
+    \textbf{Repository name} & Nom du dépôt ; il deviendra le nom du dossier créé par \cmd{git clone} \\
+    \textbf{Public / Private} & \alert{Public} : visible par tous (mais modifiable par vous seul).
+       \alert{Private} : visible uniquement par vous et vos collaborateurs \\
+    \textbf{README} & Fiche de présentation du projet, affichée sur la page d'accueil \\
+    \textbf{.gitignore} & Liste des fichiers que Git doit \alert{ignorer} (fichiers temporaires, mots de passe\dots) \\
+    \textbf{Licence} & Conditions de réutilisation du code (MIT, GPL, Apache\dots) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \begin{piege}[Public ne veut pas dire modifiable]
+    Un dépôt public est \textbf{lisible} par tout le monde, mais personne ne peut y pousser
+    de commit sans être ajouté comme \emph{collaborator}. En revanche, tout ce que vous y
+    déposez --- y compris un mot de passe oublié dans un fichier --- devient public.
+  \end{piege}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Étape 2 --- Les réglages du dépôt (\emph{Settings})}
+  \capture[0.40]{img/capture02.png}{%
+    L'onglet \textbf{Settings} permet de renommer le dépôt, de gérer les
+    \textbf{collaborateurs} (menu \emph{Collaborators}), d'activer les fonctionnalités
+    (Issues, Wiki, Pages) et, tout en bas, de changer la visibilité ou de supprimer
+    le dépôt (\emph{Danger Zone}).}
+
+  \begin{remarque}[Pour un travail en binôme ou en groupe]
+    C'est dans \textbf{Settings $\rightarrow$ Collaborators} que l'on invite ses camarades :
+    sans cette invitation, ils pourront cloner le dépôt mais leur \cmd{git push} sera refusé.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Étape 3 --- Le dépôt vide et ses deux scénarios}
+  \capture[0.72]{img/capture03.png}{%
+    La page d'accueil d'un dépôt vide propose le \emph{Quick setup} : l'URL du dépôt et
+    les commandes à exécuter selon la situation de départ.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{Deux façons de démarrer un projet}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{A. Le dépôt existe déjà sur GitHub} \\
+      {\footnotesize (c'est le cas de ce cours)}
+\begin{lstlisting}
+git clone <url>
+cd FirstApp
+\end{lstlisting}
+      Le lien avec GitHub est \alert{automatique} : le distant \texttt{origin} est
+      déjà configuré.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{B. Le projet existe déjà sur votre disque}
+\begin{lstlisting}
+git init
+git add .
+git commit -m "premier commit"
+git branch -M main
+git remote add origin <url>
+git push -u origin main
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+
+  \vspace{2pt}
+  \begin{remarque}[\texttt{origin} et l'option \texttt{-u}]
+    \texttt{origin} est simplement le \alert{surnom} de l'URL du dépôt distant.
+    L'option \texttt{-u} crée le lien entre la branche locale et la branche distante :
+    ensuite, un simple \cmd{git push} suffit.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Étape 4 --- Récupérer l'URL de clonage}
+  \capture[0.38]{img/capture04.png}{%
+    Bouton vert \textbf{Code} $\rightarrow$ onglet \textbf{HTTPS} $\rightarrow$ copier l'URL
+    qui se termine par \texttt{.git}. Le dépôt contient déjà un fichier ajouté depuis le
+    navigateur (\emph{Add files via upload}).}
+
+  \begin{remarque}[HTTPS ou SSH ?]
+    \textbf{HTTPS} est le plus simple pour débuter. Depuis 2021, GitHub n'accepte plus le
+    mot de passe du compte : il faut générer un \alert{jeton d'accès personnel}
+    (\emph{Personal Access Token}) dans \emph{Settings $\rightarrow$ Developer settings}.
+    \textbf{SSH} évite cette saisie en utilisant une paire de clés.
+  \end{remarque}
+\end{frame}
+
+% =====================================================================
+\section{Cloner un dépôt : \texttt{git clone}}
+% =====================================================================
+
+\begin{frame}[fragile]{La commande \texttt{git clone}}
+  \begin{definitionbox}[Cloner]
+    \emph{Cloner} un dépôt, c'est en télécharger une \alert{copie complète} : les fichiers,
+    mais aussi \textbf{tout l'historique} et la configuration du dépôt distant.
+  \end{definitionbox}
+
+\begin{lstlisting}
+git clone https://github.com/etudiant/FirstApp.git
+\end{lstlisting}
+
+  Pour ne récupérer qu'une branche précise, on ajoute l'option \texttt{-b} :
+
+\begin{lstlisting}
+git clone -b main https://github.com/etudiant/FirstApp.git
+\end{lstlisting}
+
+  \begin{remarque}[Ce que fait \texttt{clone} automatiquement]
+    Il crée un dossier portant le nom du dépôt (\texttt{FirstApp}), enregistre l'URL
+    distante sous le nom \texttt{origin}, puis se place sur la branche demandée en la
+    reliant à sa branche distante.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{Trois commandes à ne pas confondre}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.3}
+  \small
+  \begin{tabular}{@{}p{0.18\textwidth}p{0.36\textwidth}p{0.38\textwidth}@{}}
+    \toprule
+    \textbf{Commande} & \textbf{Quand l'utiliser} & \textbf{Effet} \\
+    \midrule
+    \texttt{git init} & Le projet existe sur votre disque, pas encore sur GitHub &
+      Crée un dépôt \alert{vide} dans le dossier courant \\
+    \texttt{git clone} & Le projet existe déjà sur GitHub &
+      Télécharge le projet \alert{et} son historique \\
+    \texttt{git pull} & Vous avez déjà cloné, et le distant a avancé &
+      Récupère \alert{uniquement les nouveaux commits} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \begin{piege}
+    On ne clone \textbf{qu'une seule fois}. Recloner un projet à chaque séance fait perdre
+    tout le travail local non poussé. Pour se mettre à jour, la bonne commande est
+    \cmd{git pull}.
+  \end{piege}
+\end{frame}
+
+% =====================================================================
+\section{Le cycle de base : add, commit, push}
+% =====================================================================
+
+\begin{frame}[fragile]{Étape 1 --- \texttt{git add} : préparer ce qui sera sauvegardé}
+\begin{lstlisting}
+git status          # que s'est-il passe depuis le dernier commit ?
+git add Style.css   # indexer un fichier precis
+git add *           # indexer les fichiers du dossier courant
+git add .           # indexer tout, y compris les sous-dossiers
+git add -A          # indexer tout, y compris les suppressions
+\end{lstlisting}
+
+  \begin{piege}[\texttt{git add *} n'est pas \texttt{git add .}]
+    \texttt{*} est développé par le \emph{terminal}, pas par Git : il ignore les fichiers
+    cachés (\texttt{.gitignore}, \texttt{.env}) et ne prend pas en compte les fichiers
+    \textbf{supprimés}. Préférez \cmd{git add .} ou \cmd{git add -A}.
+  \end{piege}
+
+  \begin{remarque}[Pourquoi cette étape existe-t-elle ?]
+    L'index permet de \alert{choisir} ce qui entre dans le commit. On peut ainsi corriger
+    dix fichiers et n'en valider que trois, pour garder un historique lisible.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{Étape 2 --- \texttt{git commit} : enregistrer un point de sauvegarde}
+\begin{lstlisting}
+git commit -m "my first commit"
+\end{lstlisting}
+
+  Un commit, c'est quatre informations : \alert{un contenu}, \alert{un auteur},
+  \alert{une date} et \alert{un message}.
+
+  \vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Messages à éviter}
+      \begin{itemize}\small
+        \item \texttt{"update"}
+        \item \texttt{"modif"}
+        \item \texttt{"aaa"}, \texttt{"test2"}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Messages utiles}
+      \begin{itemize}\small
+        \item \texttt{"Ajout du formulaire de contact"}
+        \item \texttt{"Correction du calcul de la TVA"}
+        \item \texttt{"Mise a jour du style du menu"}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \begin{astuce}[Règle simple]
+    Un message de commit répond à la question : \emph{« si je reviens ici dans six mois,
+    qu'est-ce que je comprendrai ? »} Un verbe à l'infinitif et une ligne suffisent.
+  \end{astuce}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{Étape 3 --- \texttt{git push} : publier sur GitHub}
+\begin{lstlisting}
+git push                    # si le lien est deja etabli
+git push -u origin main     # la premiere fois : cree le lien
+\end{lstlisting}
+
+  \begin{remarque}[Tant qu'on n'a pas poussé\dots]
+    Les commits n'existent que sur \textbf{votre} machine. Si l'ordinateur tombe en panne,
+    le travail est perdu. \alert{Committer souvent, pousser régulièrement.}
+  \end{remarque}
+
+  \begin{piege}[\texttt{! [rejected] ... (fetch first)}]
+    Ce message signifie que le dépôt distant contient des commits que vous n'avez pas.
+    La solution n'est \textbf{jamais} \cmd{git push --force}, mais :
+\begin{lstlisting}
+git pull origin main   # recuperer, puis fusionner
+git push
+\end{lstlisting}
+  \end{piege}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{En pratique : le cycle complet dans un terminal}
+  \capture[0.72]{img/capture06.png}{%
+    Les trois commandes s'enchaînent dans le dossier \texttt{FirstApp} :
+    \texttt{git add *}, puis \texttt{git commit -m "my first commit"}, puis \texttt{git push}.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{Décoder la sortie de \texttt{commit} et de \texttt{push}}
+  \textbf{Après le commit :}
+\begin{lstlisting}
+[main 26fcf75] my first commit
+ 1 file changed, 1 insertion(+)
+ create mode 100644 Style.css.txt
+\end{lstlisting}
+  \begin{itemize}\scriptsize
+    \item \texttt{main} : la branche sur laquelle le commit a été enregistré ;
+    \item \texttt{26fcf75} : les 7 premiers caractères de l'\alert{identifiant SHA} du commit ;
+    \item \texttt{create mode} : le fichier est \alert{nouveau} dans le dépôt.
+  \end{itemize}
+
+  \vspace{4pt}
+  \textbf{Après le push :}
+\begin{lstlisting}
+To https://github.com/etudiant/FirstApp.git
+   4ea3d79..26fcf75  main -> main
+\end{lstlisting}
+  \begin{itemize}\scriptsize
+    \item \texttt{4ea3d79..26fcf75} : la branche distante est passée de l'ancien commit au nouveau ;
+    \item \texttt{main -> main} : la branche locale a mis à jour la branche distante.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Consulter l'historique : \texttt{log} et \texttt{diff}}
+% =====================================================================
+
+\begin{frame}[fragile]{\texttt{git log} : l'histoire du projet}
+\begin{lstlisting}
+git log                              # historique complet
+git log --oneline                    # une ligne par commit
+git log --oneline --graph --all      # vue graphique des branches
+git log -3                           # les 3 derniers commits
+git log --stat                       # + les fichiers modifies
+git log --author="etudiant"          # filtrer par auteur
+\end{lstlisting}
+
+  \begin{astuce}
+    \cmd{git log} s'ouvre dans un lecteur de texte : on se déplace avec les flèches
+    et on \alert{quitte avec la touche \texttt{q}}. Beaucoup d'étudiants croient que le
+    terminal est bloqué !
+  \end{astuce}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{En pratique : lire un \texttt{git log}}
+  \capture[0.44]{img/capture07.png}{%
+    Deux commits, du plus récent au plus ancien. Le premier a été fait en ligne de commande,
+    le second depuis le navigateur (\emph{Add files via upload}) --- d'où l'adresse
+    \texttt{...@users.noreply.github.com}.}
+
+  \vspace{-2pt}
+  \begin{remarque}[Anatomie d'un commit]
+    \texttt{commit 26fcf75\dots} l'identifiant \quad
+    \texttt{(HEAD -> main, origin/main)} \alert{où vous êtes} et \alert{où en est GitHub} \quad
+    \texttt{Author:} vient de votre \texttt{git config} \quad
+    \texttt{Date:} l'horodatage \quad puis le \textbf{message}.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{\texttt{git diff} : que s'est-il exactement passé ?}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.3}
+  \small
+  \begin{tabular}{@{}p{0.40\textwidth}p{0.55\textwidth}@{}}
+    \toprule
+    \textbf{Commande} & \textbf{Compare\dots} \\
+    \midrule
+    \texttt{git diff} & le répertoire de travail $\leftrightarrow$ l'index \\
+    \texttt{git diff -{}-staged} & l'index $\leftrightarrow$ le dernier commit \\
+    \texttt{git diff HEAD} & le répertoire de travail $\leftrightarrow$ le dernier commit \\
+    \texttt{git diff <c1> <c2>} & deux commits entre eux \\
+    \texttt{git diff main FirstBranch} & deux branches entre elles \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \begin{piege}
+    \cmd{git diff} seul n'affiche \textbf{rien} si vous avez déjà fait \cmd{git add} :
+    les modifications sont alors dans l'index. Utilisez \cmd{git diff -{}-staged}.
+  \end{piege}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{En pratique : lire un \texttt{diff}}
+  \capture[0.44]{img/capture08.png}{%
+    Comparaison du fichier \texttt{Style.css.txt} avant et après modification.}
+
+  \vspace{-2pt}
+  \begin{remarque}[Les quatre repères d'un diff]
+    \texttt{-{}-{}- a/fichier} la version \alert{avant} \quad
+    \texttt{+++ b/fichier} la version \alert{après} \quad
+    \texttt{@@ -1 +1,3 @@} les lignes concernées \quad
+    puis les lignes en \textcolor{alertred}{\textbf{rouge préfixées de \texttt{-}}} (supprimées)
+    et en \textcolor{gitgreen}{\textbf{vert préfixées de \texttt{+}}} (ajoutées).
+  \end{remarque}
+\end{frame}
+
+% =====================================================================
+\section{Travailler avec des branches}
+% =====================================================================
+
+\begin{frame}{Pourquoi des branches ?}
+  \begin{definitionbox}[Branche]
+    Une branche est une \alert{ligne de développement indépendante}. Elle permet de
+    travailler sur une nouveauté sans jamais perturber la version stable du projet.
+  \end{definitionbox}
+
+  \begin{center}
+  \resizebox{0.62\linewidth}{!}{%
+  \begin{tikzpicture}[
+      c/.style={circle,draw=gitdark,fill=codebg,minimum size=6mm,inner sep=0pt,font=\tiny},
+      cb/.style={circle,draw=gitblue,fill=gitblue!15,minimum size=6mm,inner sep=0pt,font=\tiny},
+      fl/.style={-{Latex[length=2mm]},thick,gitdark}]
+
+    \node[c] (a) at (0,0) {A};
+    \node[c] (b) at (2,0) {B};
+    \node[c] (e) at (6,0) {E};
+    \node[c] (f) at (8,0) {F};
+    \node[cb] (c) at (4,1.4) {C};
+    \node[cb] (d) at (6,1.4) {D};
+
+    \draw[fl] (a)--(b); \draw[fl] (b)--(e); \draw[fl] (e)--(f);
+    \draw[fl,gitblue] (b)--(c); \draw[fl,gitblue] (c)--(d);
+    \draw[fl,gitorange,dashed] (d)--(f);
+
+    \node[font=\scriptsize\bfseries,anchor=west] at (8.4,0) {\texttt{main}};
+    \node[font=\scriptsize\bfseries,gitblue,anchor=south] at (5,2.0) {\texttt{FirstBranch}};
+    \node[font=\scriptsize,gitorange,anchor=west] at (7.1,0.9) {\texttt{merge}};
+  \end{tikzpicture}}
+  \end{center}
+
+  \begin{remarque}[Cas d'usage typiques]
+    Une branche par fonctionnalité, par correction de bug, ou \alert{par étudiant} dans un
+    travail de groupe : chacun avance de son côté, puis on fusionne.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Le point de départ : une seule branche}
+  \capture[0.44]{img/capture09.png}{%
+    Le dépôt \texttt{FirstApp} après quelques commits : \textbf{1 Branch}, \textbf{4 Commits}.
+    Tout le travail est pour l'instant sur \texttt{main}, la branche par défaut.}
+
+  \begin{remarque}[\texttt{main} ou \texttt{master} ?]
+    Historiquement, la branche par défaut s'appelait \texttt{master}. Depuis 2020, GitHub
+    la nomme \alert{\texttt{main}}. Les deux noms désignent la même chose : la branche
+    principale, celle que l'on considère comme stable.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Créer une branche depuis l'interface GitHub}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \includegraphics[width=\linewidth]{img/capture10.png}
+      \vspace{2pt}
+      {\footnotesize\color{gitgrey} Onglet \textbf{Branches} $\rightarrow$ bouton
+      \textbf{New branch}.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \includegraphics[width=\linewidth]{img/capture11.png}
+      \vspace{2pt}
+      {\footnotesize\color{gitgrey} On saisit le nom (\texttt{FirstBranch}) et surtout la
+      \textbf{source} : la nouvelle branche part d'une copie exacte de \texttt{main}.}
+    \end{column}
+  \end{columns}
+
+  \vspace{4pt}
+  \begin{remarque}[Le choix de la source est déterminant]
+    Une branche créée à partir de \texttt{main} hérite de tout son historique.
+    Si l'on part d'une autre branche, on hérite aussi de son travail en cours ---
+    ce qui est rarement ce que l'on veut.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{Créer et gérer ses branches en ligne de commande}
+\begin{lstlisting}
+git branch                      # lister les branches locales
+git branch -a                   # + les branches distantes
+git branch FirstBranch          # creer la branche (sans s'y placer)
+git switch FirstBranch          # s'y placer  (syntaxe moderne)
+git checkout FirstBranch        # s'y placer  (syntaxe historique)
+git switch -c FirstBranch       # creer ET s'y placer, en une commande
+git push -u origin FirstBranch  # publier la branche sur GitHub
+git branch -d FirstBranch       # supprimer la branche (apres fusion)
+\end{lstlisting}
+
+  \begin{remarque}[\texttt{switch} ou \texttt{checkout} ?]
+    \texttt{git checkout} sert à la fois à changer de branche \emph{et} à restaurer des
+    fichiers, ce qui prête à confusion. Depuis Git 2.23, on privilégie
+    \alert{\texttt{git switch}} (changer de branche) et \alert{\texttt{git restore}}
+    (restaurer un fichier).
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Récupérer la branche sur sa machine}
+  \capture[0.72]{img/capture12.png}{%
+    Sur GitHub, on sélectionne d'abord la branche \texttt{FirstBranch} dans le menu
+    déroulant, puis on copie l'URL via le bouton \textbf{Code}. Le dépôt compte
+    maintenant \textbf{2 Branches}.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{Cloner directement une branche précise}
+  \capture[0.30]{img/capture13.png}{%
+    Dans un nouveau dossier \texttt{FirstBranchApp}, on clone uniquement la branche voulue.}
+
+\begin{lstlisting}
+git clone -b FirstBranch https://github.com/etudiant/FirstApp.git
+\end{lstlisting}
+
+  \begin{remarque}[Deux méthodes équivalentes]
+    Cloner avec \texttt{-b} crée un \alert{second dossier} de travail, pratique pour
+    comparer deux versions côte à côte. Dans un projet courant, on préfère rester dans
+    le même dossier et faire simplement \cmd{git switch FirstBranch}.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Travailler sur la branche : le cycle habituel}
+  \capture[0.46]{img/capture14.png}{%
+    Sur la branche \texttt{FirstBranch} : \texttt{git add *}, \texttt{git commit -m "commit
+    avec zayneb"}, \texttt{git push}. La sortie indique \texttt{[FirstBranch 9557ea8]} et
+    \texttt{FirstBranch -> FirstBranch} : \textbf{rien n'a touché \texttt{main}}.}
+
+  \vspace{-2pt}
+  \begin{astuce}
+    Le nom entre crochets après \texttt{commit} rappelle toujours \alert{sur quelle branche}
+    vous venez de travailler. Un coup d'{\oe}il suffit pour éviter de commiter au mauvais endroit.
+  \end{astuce}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Le résultat côté GitHub}
+  \capture[0.72]{img/capture15.png}{%
+    GitHub détecte les nouveaux commits et propose aussitôt
+    \textbf{Compare \& pull request}. Le menu \emph{Switch branches} montre les deux
+    branches : \texttt{main} (par défaut) et \texttt{FirstBranch}, désormais en avance.}
+\end{frame}
+
+% =====================================================================
+\section{Fusionner : \texttt{git merge}}
+% =====================================================================
+
+\begin{frame}{Le principe de la fusion}
+  \begin{definitionbox}[Fusionner (\emph{merge})]
+    Fusionner, c'est \alert{intégrer} les commits d'une branche dans une autre.
+    On se place toujours sur la branche \alert{qui reçoit}, puis on fusionne celle
+    \alert{qui donne}.
+  \end{definitionbox}
+
+  \vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Fusion rapide (\emph{fast-forward})}\\[2pt]
+      {\footnotesize \texttt{main} n'a pas bougé depuis la création de la branche :
+      Git se contente d'\alert{avancer le pointeur}. Aucun commit de fusion n'est créé.
+      \textbf{C'est le cas de notre exemple.}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Fusion à trois points (\emph{merge commit})}\\[2pt]
+      {\footnotesize Les deux branches ont avancé chacune de leur côté : Git crée un
+      \alert{commit de fusion} qui possède deux parents. C'est là que peuvent
+      apparaître des \textbf{conflits}.}
+    \end{column}
+  \end{columns}
+
+  \vspace{6pt}
+  \begin{remarque}[Sens de la fusion]
+    \cmd{git merge FirstBranch} exécuté depuis \texttt{main} veut dire :
+    \emph{« apporte dans \texttt{main} ce qui a été fait dans \texttt{FirstBranch} »}.
+    L'inverse ne produit pas du tout le même résultat.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{La séquence de fusion, commande par commande}
+\begin{lstlisting}
+git checkout main          # ou : git switch main
+git pull origin main       # recuperer les derniers commits
+git merge FirstBranch      # fusionner la branche dans main
+git push origin main       # publier le resultat
+\end{lstlisting}
+
+  \begin{center}
+  \renewcommand{\arraystretch}{1.2}
+  \small
+  \begin{tabular}{@{}p{0.05\textwidth}p{0.88\textwidth}@{}}
+    \toprule
+    1 & Se placer sur la branche \alert{destination} \\
+    2 & La mettre à jour : sans cela, on fusionne dans une version périmée \\
+    3 & Fusionner la branche \alert{source} \\
+    4 & Publier : la fusion n'existe encore que sur votre machine \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \begin{piege}
+    Oublier l'étape 2 est la cause la plus fréquente des conflits inutiles et des
+    \texttt{push} rejetés.
+  \end{piege}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{En pratique : la fusion dans le terminal}
+  \capture[0.46]{img/capture16.png}{%
+    La séquence complète. À retenir dans la sortie : \texttt{Switched to a new branch
+    'main'}, puis \texttt{Already up to date}, puis \textbf{\texttt{Fast-forward}} suivi du
+    récapitulatif \texttt{2 files changed, 3 insertions(+), 1 deletion(-)}.}
+
+  \vspace{-2pt}
+  \begin{remarque}
+    \texttt{Fast-forward} confirme que \texttt{main} n'avait pas avancé : la fusion s'est
+    faite sans commit supplémentaire et \alert{sans aucun conflit}.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Le résultat final}
+  \capture[0.48]{img/capture17.png}{%
+    La page \textbf{Branches} après fusion : \texttt{main} a été mise à jour
+    (\emph{now}) et \texttt{FirstBranch} affiche \texttt{0} \emph{Behind} et
+    \texttt{0} \emph{Ahead} --- les deux branches contiennent exactement le même travail.}
+
+  \vspace{-2pt}
+  \begin{astuce}
+    Une fois la branche fusionnée, on peut la supprimer sans rien perdre :
+    ses commits font désormais partie de \texttt{main}.
+  \end{astuce}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{Gérer un conflit de fusion}
+  Un conflit survient quand \alert{les deux branches ont modifié la même ligne} du même
+  fichier. Git s'arrête et écrit les deux versions dans le fichier :
+
+\begin{lstlisting}
+<<<<<<< HEAD
+Bonjour tout le monde      <- version de main
+=======
+Bonjour a tous             <- version de FirstBranch
+>>>>>>> FirstBranch
+\end{lstlisting}
+
+  \textbf{La résolution en trois gestes :}
+  \vspace{-2pt}
+  \begin{enumerate}\scriptsize
+    \setlength{\itemsep}{0pt}
+    \item ouvrir le fichier, garder le bon texte et \alert{supprimer les trois marqueurs} ;
+    \item \cmd{git add <fichier>} pour déclarer le conflit résolu ;
+    \item \cmd{git commit} pour finaliser la fusion.
+  \end{enumerate}
+
+  \begin{astuce}
+    \cmd{git merge --abort} annule entièrement la fusion et revient à l'état d'avant :
+    utile quand on est perdu.
+  \end{astuce}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{La Pull Request : la fusion en équipe}
+  \begin{definitionbox}[Pull Request (PR)]
+    Sur GitHub, une \emph{Pull Request} est une \alert{demande de fusion} publiée sur le site :
+    elle affiche les différences, permet la \textbf{relecture} par les collègues et la
+    \textbf{discussion} avant que la fusion ne soit acceptée.
+  \end{definitionbox}
+
+  \textbf{Le flux de travail professionnel :}
+  \begin{enumerate}\scriptsize
+    \item créer une branche pour la fonctionnalité ;
+    \item y committer et la pousser ;
+    \item cliquer sur \textbf{Compare \& pull request} ;
+    \item faire relire, corriger si nécessaire ;
+    \item cliquer sur \textbf{Merge pull request}, puis supprimer la branche.
+  \end{enumerate}
+
+  \begin{remarque}
+    \cmd{git merge} fusionne \alert{en local} ; la Pull Request fusionne \alert{sur GitHub},
+    en gardant une trace écrite de la décision. Dans une équipe, on pousse rarement
+    directement sur \texttt{main}.
+  \end{remarque}
+\end{frame}
+
+% =====================================================================
+\section{Bonnes pratiques et pièges courants}
+% =====================================================================
+
+\begin{frame}[fragile]{Le fichier \texttt{.gitignore}}
+  Certains fichiers ne doivent \alert{jamais} être envoyés sur GitHub : fichiers temporaires,
+  dépendances, et surtout \textbf{mots de passe et clés d'API}.
+
+\begin{lstlisting}
+.DS_Store          # fichiers systeme
+node_modules/      # dependances
+venv/
+.env               # secrets : JAMAIS sur GitHub
+\end{lstlisting}
+
+  \begin{piege}[Un secret poussé est un secret compromis]
+    Supprimer le fichier au commit suivant \textbf{ne suffit pas} : il reste dans
+    l'historique, consultable par \cmd{git log}. La seule bonne réaction est de
+    \alert{révoquer immédiatement} la clé ou le mot de passe concerné.
+  \end{piege}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Les erreurs les plus fréquentes}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.25}
+  \scriptsize
+  \begin{tabular}{@{}p{0.30\textwidth}p{0.28\textwidth}p{0.36\textwidth}@{}}
+    \toprule
+    \textbf{Symptôme} & \textbf{Cause} & \textbf{Solution} \\
+    \midrule
+    \texttt{! [rejected] (fetch first)} & Le distant a des commits que vous n'avez pas &
+      \texttt{git pull origin main} puis \texttt{git push} \\
+    \texttt{Please tell me who you are} & Identité non configurée &
+      \texttt{git config -{}-global user.name/user.email} \\
+    \texttt{nothing to commit} & Rien n'a été indexé &
+      \texttt{git add .} avant de commiter \\
+    \texttt{fatal: not a git repository} & Vous n'êtes pas dans le bon dossier &
+      \texttt{cd} vers le dossier du projet \\
+    Le commit est sur la mauvaise branche & Oubli de \texttt{git switch} &
+      \texttt{git switch main} puis \texttt{git cherry-pick <sha>} \\
+    \texttt{detached HEAD} & Vous avez fait \texttt{checkout} d'un commit &
+      \texttt{git switch main} \\
+    Authentification refusée & Mot de passe au lieu d'un jeton &
+      Créer un \emph{Personal Access Token} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[fragile]{Les commandes de sauvetage}
+\begin{lstlisting}
+git restore fichier.txt          # annuler les modifs non indexees
+git restore --staged fichier.txt # retirer un fichier de l'index
+git commit --amend -m "message"  # corriger le DERNIER commit
+git reset --soft HEAD~1          # annuler le commit, garder le travail
+git revert <sha>                 # commit qui annule un commit
+git stash / git stash pop        # mettre de cote, puis recuperer
+\end{lstlisting}
+
+  \begin{piege}[\texttt{reset} ou \texttt{revert} ?]
+    \texttt{reset} \alert{réécrit} l'historique : à réserver aux commits non encore
+    poussés. \texttt{revert} \alert{ajoute} un commit inverse : c'est la seule méthode
+    sûre sur une branche partagée.
+  \end{piege}
+
+  \begin{astuce}
+    \cmd{git reflog} garde la trace de tous vos déplacements : on ne perd presque jamais
+    définitivement un commit.
+  \end{astuce}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Sept règles à retenir}
+  \begin{enumerate}
+    \item \textbf{Committer souvent}, par petites unités qui ont un sens.
+    \item Écrire des \textbf{messages clairs} : ils seront relus.
+    \item \textbf{\texttt{git pull} avant de commencer}, \texttt{git push} avant de partir.
+    \item Une \textbf{branche par fonctionnalité}, jamais de travail direct sur \texttt{main}
+      en équipe.
+    \item \textbf{Jamais de secret} ni de gros fichier binaire dans un dépôt.
+    \item \textbf{\texttt{git status} en cas de doute} --- il dit toujours quoi faire.
+    \item \textbf{Ne jamais \texttt{push -{}-force}} sur une branche partagée.
+  \end{enumerate}
+\end{frame}
+
+% =====================================================================
+\section{Mémento et travaux pratiques}
+% =====================================================================
+
+\begin{frame}{Mémento des commandes}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.15}
+  \scriptsize
+  \begin{tabular}{@{}p{0.31\textwidth}p{0.20\textwidth}|p{0.28\textwidth}p{0.17\textwidth}@{}}
+    \toprule
+    \textbf{Commande} & \textbf{Rôle} & \textbf{Commande} & \textbf{Rôle} \\
+    \midrule
+    \texttt{git config -{}-global \dots} & Configurer & \texttt{git branch} & Lister \\
+    \texttt{git clone <url>} & Copier un dépôt & \texttt{git switch -c <b>} & Créer + aller \\
+    \texttt{git init} & Créer un dépôt & \texttt{git switch <b>} & Changer \\
+    \texttt{git status} & État courant & \texttt{git merge <b>} & Fusionner \\
+    \texttt{git add .} & Indexer & \texttt{git branch -d <b>} & Supprimer \\
+    \texttt{git commit -m "\dots"} & Enregistrer & \texttt{git pull} & Récupérer \\
+    \texttt{git push} & Publier & \texttt{git restore <f>} & Annuler \\
+    \texttt{git log -{}-oneline} & Historique & \texttt{git revert <sha>} & Annuler un commit \\
+    \texttt{git diff} & Comparer & \texttt{git stash} & Mettre de côté \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \begin{astuce}[Le réflexe quotidien, en six commandes]
+    \cmd{git pull} $\rightarrow$ travailler $\rightarrow$ \cmd{git status} $\rightarrow$
+    \cmd{git add .} $\rightarrow$ \cmd{git commit -m "\dots"} $\rightarrow$ \cmd{git push}
+  \end{astuce}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Travaux pratiques --- Exercice 1 : le cycle complet}
+  \textbf{Objectif :} reproduire seul la démonstration du cours.
+  \vspace{4pt}
+  \begin{enumerate}\small
+    \item Créer sur GitHub un dépôt public nommé \texttt{TP-Git-\emph{VotreNom}}, avec un README.
+    \item Configurer votre identité si ce n'est pas déjà fait, puis vérifier avec
+      \cmd{git config -{}-global -{}-list}.
+    \item Cloner le dépôt sur votre machine.
+    \item Créer un fichier \texttt{index.html} contenant une page minimale.
+    \item Le committer avec un message explicite, puis le pousser.
+    \item Vérifier sur GitHub que le fichier est bien en ligne.
+    \item Afficher l'historique avec \cmd{git log -{}-oneline}.
+  \end{enumerate}
+
+  \begin{remarque}[À rendre]
+    Une capture d'écran de votre \cmd{git log -{}-oneline} et l'URL de votre dépôt.
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Travaux pratiques --- Exercices 2 et 3}
+  \textbf{Exercice 2 --- Branche et fusion}
+  \begin{enumerate}\scriptsize
+    \item Depuis \texttt{main}, créer la branche \texttt{feature-style} et s'y placer
+      (\cmd{git switch -c feature-style}).
+    \item Ajouter un fichier \texttt{style.css}, committer, pousser la branche.
+    \item Revenir sur \texttt{main}, fusionner la branche, pousser le résultat.
+    \item Vérifier avec \cmd{git log -{}-oneline -{}-graph -{}-all}.
+  \end{enumerate}
+
+  \vspace{4pt}
+  \textbf{Exercice 3 --- Provoquer et résoudre un conflit}
+  \begin{enumerate}\scriptsize
+    \item Sur \texttt{main}, modifier la ligne 1 de \texttt{index.html} et committer.
+    \item Sur une branche \texttt{test-conflit} créée \emph{avant} cette modification,
+      modifier \alert{la même ligne} autrement et committer.
+    \item Fusionner : observer le message de conflit et les marqueurs dans le fichier.
+    \item Résoudre, puis \cmd{git add} et \cmd{git commit}.
+  \end{enumerate}
+
+  \begin{astuce}
+    L'exercice 3 est le plus formateur : mieux vaut un conflit provoqué en salle qu'un
+    conflit subi la veille d'un rendu.
+  \end{astuce}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Pour aller plus loin}
+  \begin{itemize}
+    \item \textbf{Pro Git} (Chacon \& Straub) --- le livre de référence, gratuit et
+      traduit en français : \texttt{git-scm.com/book/fr}
+    \item \textbf{Documentation officielle} : \texttt{git-scm.com/docs}
+    \item \textbf{Learn Git Branching} --- un simulateur visuel pour s'entraîner :
+      \texttt{learngitbranching.js.org}
+    \item \textbf{GitHub Docs} : \texttt{docs.github.com/fr}
+    \item \textbf{Aide intégrée} : \cmd{git help <commande>} ou \cmd{git <commande> -h}
+  \end{itemize}
+
+  \vspace{6pt}
+  \begin{remarque}[Notions non abordées aujourd'hui]
+    \texttt{rebase}, \texttt{cherry-pick}, \texttt{tag} et versions, sous-modules,
+    GitHub Actions (intégration continue), GitHub Pages (publier un site).
+  \end{remarque}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[standout]
+  Questions ?
+  \vspace{10pt}
+
+  {\normalsize \texttt{git add .} $\rightarrow$ \texttt{git commit -m "cours termine"}
+  $\rightarrow$ \texttt{git push}}
+\end{frame}
+
+\end{document}
